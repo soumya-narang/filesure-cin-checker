@@ -121,7 +121,7 @@ h1 { font-size: var(--step-3); line-height: 1.15; letter-spacing: -0.02em; font-
 textarea {
   display: block; width: 100%; min-height: 12rem; resize: vertical;
   padding: 0.75rem 0.875rem;
-  font: 500 0.9375rem/1.6 var(--font-id);
+  font: 500 1rem/1.6 var(--font-id); /* 16px: smaller text makes iOS zoom in on focus */
   letter-spacing: 0.02em;
   color: var(--ink); background: var(--surface);
   border: 1px solid #b9c2d0; border-radius: var(--radius-m);
@@ -161,6 +161,10 @@ kbd { font-size: 0.75rem; padding: 0.05rem 0.3rem; border: 1px solid var(--rule)
   font-weight: 500; font-size: inherit; text-decoration: underline; text-underline-offset: 2px;
 }
 .button--link:hover { color: var(--accent-strong); }
+
+/* Stand-alone text controls get at least a 24px target (WCAG 2.2 AA) everywhere… */
+.button--link, .official a { display: inline-flex; align-items: center; min-height: 24px; }
+
 
 @media (max-width: 480px) {
   .actions .button--primary { flex: 1 1 100%; }
@@ -264,8 +268,8 @@ kbd { font-size: 0.75rem; padding: 0.05rem 0.3rem; border: 1px solid var(--rule)
 
 .toolbar__end { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .search input {
-  min-height: 2.25rem; width: 12rem; max-width: 100%; padding: 0 0.75rem;
-  font: inherit; font-size: var(--step--1); color: var(--ink);
+  min-height: 2.5rem; width: 12rem; max-width: 100%; padding: 0 0.75rem;
+  font: inherit; font-size: 1rem; color: var(--ink); /* 16px avoids iOS focus zoom */
   background: var(--surface); border: 1px solid #b9c2d0; border-radius: var(--radius-m);
 }
 .search input:focus-visible { border-color: var(--accent); }
@@ -356,6 +360,16 @@ kbd { font-size: 0.75rem; padding: 0.05rem 0.3rem; border: 1px solid var(--rule)
   .fields { grid-template-columns: 1fr 1fr; gap: 0.5rem 0.875rem; margin-top: 0.75rem; }
   .fields dd small { line-height: 1.35; }
   .official { gap: 0.25rem 0.875rem; }
+}
+
+/* Comfortable 44px touch targets on touch screens. Kept at the end of the file so it
+   overrides the base sizes above. */
+@media (pointer: coarse) {
+  .button--small, .filter span, .search input { min-height: 44px; }
+  .button--link, .official a { min-height: 44px; min-width: 44px; justify-content: center; }
+  /* Sentence on its own line, the two actions side by side beneath it. */
+  .official { gap: 0 1.25rem; }
+  .official > span:first-child { flex-basis: 100%; padding-bottom: 0.125rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

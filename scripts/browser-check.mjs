@@ -169,7 +169,7 @@ for (const [label, w, h, mobile] of [['laptop', 1366, 860, false], ['small-lapto
     expect(r.items === 9, `items ${r.items}`);
     expect(r.valid === '3' && r.warning === '1' && r.invalid === '5', JSON.stringify(r));
     expect(/1 repeated line/.test(r.meta) && /1 blank line ignored/.test(r.meta), r.meta);
-    expect(/4 of 9 identifiers have a valid format/.test(r.summary), r.summary);
+    expect(/^9 identifiers checked$/.test(r.summary), r.summary);
   });
   await check('invalid characters are highlighted and a fix is offered', async () => {
     const r = await evaluate(`(() => {

@@ -52,6 +52,7 @@ Format checks (`validator.js`, `codes.js`) are kept separate from presentation (
 | Invalid identifier | Gives the exact problem and character positions (e.g. *"Registration number (characters 16–21) should be digits, but character 16 is the letter "O"…"*), highlights the bad characters, and offers a one-click correction when the fix is obvious. |
 | Valid but unusual | Marked "Valid format, review", e.g. listed (`L`) with a private-type code, an OPC dated before 2014, or a year before 1850. MCA's own records contain some of these, so they are warnings, not errors. |
 | LLPIN | Entity type is LLP. Listing status and company type show "Not applicable"; state, year and industry show "Not in the LLPIN". |
+| On a phone | Both input boxes use 16px text, so iPhones don't zoom in when you tap them. Buttons, filters and links are at least 44px tall on touch screens (24px minimum elsewhere). After checking, the page scrolls to the results. |
 | Mixed list | CINs, LLPINs and anything else are checked together. The summary gives counts, and you can filter by All / Valid / To review / Invalid or search the results. |
 | Duplicates | Compared after clean-up, so `aab4321` and `AAB-4321` count as the same. Each identifier is checked once and shown with every line it appears on (e.g. "Line 3 ×2, also line 4"). |
 | Whitespace / blank lines | Blank lines are ignored and counted in the summary. Surrounding spaces, spaces inside an identifier, quotes and trailing commas from spreadsheets, and invisible characters are removed, with a note when that changes what you typed. |

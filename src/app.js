@@ -210,7 +210,9 @@ async function runCheck() {
 
   renderSummary();
   applyFilter();
-  announce(el.summaryText.textContent + ' ' + el.summaryMeta.textContent);
+  const s = state.summary;
+  // Screen-reader users don't see the coloured filter counts, so the announcement includes them.
+  announce(`${el.summaryText.textContent} ${fmt(s.valid)} valid, ${fmt(s.warning)} to review, ${fmt(s.invalid)} invalid. ${el.summaryMeta.textContent}`);
 
   if (window.matchMedia('(max-width: 959px)').matches) {
     el.results.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -237,13 +239,9 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeou
 
 function renderSummary() {
   const s = state.summary;
-  const ok = s.valid + s.warning;
-  const noun = s.unique === 1 ? 'identifier' : 'identifiers';
-
-  el.summaryText.textContent =
-    s.unique === 1
-      ? `1 identifier checked: ${STATUS_LABEL[state.entries[0].result.status].toLowerCase()}.`
-      : `${fmt(ok)} of ${fmt(s.unique)} ${noun} have a valid format.`;
+  // The headline states only what was checked; the filter chips right below it
+  // carry the valid / to review / invalid counts, so they aren't repeated here.
+  el.summaryText.textContent = `${fmt(s.unique)} ${s.unique === 1 ? 'identifier' : 'identifiers'} checked`;
 
   const parts = [];
   const kinds = [];
