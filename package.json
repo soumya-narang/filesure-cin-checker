@@ -1,0 +1,15 @@
+{
+  "name": "filesure-cin-checker",
+  "version": "1.0.0",
+  "description": "Bulk CIN and LLPIN format checker for FileSure",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "test:browser": "node scripts/browser-check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
