@@ -223,7 +223,7 @@ for (const [label, w, h, mobile] of [['laptop', 1366, 860, false], ['small-lapto
   });
   await check('editing the list shows the "check again" banner', async () => {
     await evaluate(`(() => { const t = document.getElementById('identifiers'); t.value += '\\nAAA-0001'; t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    expect(await evaluate(`!document.getElementById('stale-banner').hidden`), 'banner hidden');
+    await waitFor(`!document.getElementById('stale-banner').hidden`, 2000);
   });
   await check('"Line N" selects that line in the input', async () => {
     await click('[data-action=edit][data-line="7"]');

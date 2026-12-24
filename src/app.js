@@ -5,8 +5,10 @@ import { createBatch, splitLines, CIN_SEGMENTS } from './validator.js';
 import { toCsv } from './export.js';
 
 const MAX_LINES = 50000;
-const CHUNK_SIZE = 2500; // lines validated per animation frame
-const PAGE_SIZE = 100; // results rendered per "page"
+const PROGRESS_THRESHOLD = 2000; // lists longer than this are checked in time slices with a progress bar
+const SLICE_MS = 30; // work per slice before yielding to the browser, so the page never freezes noticeably
+// Results rendered per "page": fewer on phones, where each card is tall and CPUs are slower.
+const pageSize = () => (window.matchMedia('(max-width: 600px)').matches ? 50 : 100);
 const MCA_MASTER_DATA_URL = 'https://www.mca.gov.in/content/mca/global/en/mca/master-data/MDS.html';
 
 const EXAMPLE = [
@@ -85,8 +87,11 @@ let countTimer;
 el.textarea.addEventListener('input', () => {
   hideFormMessage();
   clearTimeout(countTimer);
-  countTimer = setTimeout(updateLineCount, 120);
-  if (state.checkedText !== null) el.stale.hidden = el.textarea.value === state.checkedText;
+  // Debounced: reading and comparing a very large textarea on every keystroke is costly.
+  countTimer = setTimeout(() => {
+    updateLineCount();
+    if (state.checkedText !== null) el.stale.hidden = el.textarea.value === state.checkedText;
+  }, 120);
 });
 
 el.textarea.addEventListener('keydown', (e) => {
@@ -160,38 +165,49 @@ function hideFormMessage() {
 
 async function runCheck() {
   const text = el.textarea.value;
-  let lines = splitLines(text);
-  const filled = lines.reduce((n, l) => n + (l.trim() ? 1 : 0), 0);
-
-  if (filled === 0) {
+  if (!text.trim()) {
     showFormMessage('Paste at least one CIN or LLPIN, one per line, then check again.');
     el.textarea.focus();
     return;
   }
   hideFormMessage();
 
+  const runId = ++state.runId;
+  setBusy(true);
+
+  // For very large pastes, show feedback before the (blocking) split into lines.
+  const large = text.length > 40000;
+  if (large) {
+    showProgressPanel('Preparing the list…');
+    await nextFrame();
+    if (runId !== state.runId) return;
+  }
+
+  let lines = splitLines(text);
   let truncated = 0;
   if (lines.length > MAX_LINES) {
     truncated = lines.length - MAX_LINES;
     lines = lines.slice(0, MAX_LINES);
   }
 
-  const runId = ++state.runId;
   const batch = createBatch();
-  const showProgress = lines.length > CHUNK_SIZE;
-  setBusy(true);
+  const showProgress = large || lines.length > PROGRESS_THRESHOLD;
   if (showProgress) {
-    el.empty.hidden = true;
-    el.results.hidden = true;
-    el.progress.hidden = false;
+    showProgressPanel();
     setProgress(0, lines.length);
   }
 
-  for (let i = 0; i < lines.length; i += CHUNK_SIZE) {
-    const end = Math.min(i + CHUNK_SIZE, lines.length);
-    for (let j = i; j < end; j++) batch.add(lines[j], j + 1);
+  // Short lists are checked in one go. Long ones are checked in ~30 ms slices,
+  // yielding to the browser between slices so scrolling and taps stay responsive.
+  let i = 0;
+  while (i < lines.length) {
+    const deadline = performance.now() + SLICE_MS;
+    do {
+      const stop = Math.min(i + 200, lines.length);
+      for (; i < stop; i++) batch.add(lines[i], i + 1);
+    } while (i < lines.length && (!showProgress || performance.now() < deadline));
     if (showProgress) {
-      setProgress(end, lines.length);
+      setProgress(i, lines.length);
       await nextFrame();
       if (runId !== state.runId) return; // cancelled by Clear or a newer run
     }
@@ -222,6 +238,16 @@ async function runCheck() {
 function setBusy(busy) {
   el.checkButton.disabled = busy;
   el.checkButton.textContent = busy ? 'Checking…' : 'Check identifiers';
+}
+
+function showProgressPanel(label) {
+  el.empty.hidden = true;
+  el.results.hidden = true;
+  el.progress.hidden = false;
+  if (label) {
+    el.progressLabel.textContent = label;
+    el.progressFill.style.width = '0%';
+  }
 }
 
 function setProgress(done, total) {
@@ -308,13 +334,14 @@ el.more.addEventListener('click', () => {
 });
 
 function renderMore() {
-  const next = state.filtered.slice(state.shown, state.shown + PAGE_SIZE);
+  const size = pageSize();
+  const next = state.filtered.slice(state.shown, state.shown + size);
   el.list.insertAdjacentHTML('beforeend', next.map(renderEntry).join(''));
   state.shown += next.length;
   const remaining = state.filtered.length - state.shown;
   el.more.hidden = remaining <= 0;
   if (remaining > 0) {
-    el.more.textContent = `Show ${fmt(Math.min(PAGE_SIZE, remaining))} more (${fmt(remaining)} not shown)`;
+    el.more.textContent = `Show ${fmt(Math.min(size, remaining))} more (${fmt(remaining)} not shown)`;
   }
 }
 
