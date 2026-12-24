@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN &amp; LLPIN Checker | FileSure</title>
+  <meta name="description" content="Paste Indian company CINs and LLPINs, one per line, to check their format and decode listing status, state, year of incorporation and company type.">
+  <meta name="theme-color" content="#F6F8FA">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324439A'/%3E%3Cpath d='M9 22V10h10v3h-6.5v2.2H18v3h-5.5V22z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#identifiers">Skip to the input</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="https://filesure.in" aria-label="FileSure home">
+        <span class="brand__mark" aria-hidden="true">F</span>
+        <span class="brand__name">FileSure</span>
+      </a>
+      <span class="site-header__tool">CIN &amp; LLPIN checker</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Input -->
+    <section class="panel panel--input" aria-labelledby="page-title">
+      <h1 id="page-title">Check CINs and LLPINs in bulk</h1>
+      <p class="lede">Paste one identifier per line. Each one is decoded, and anything wrong is pointed out character by character.</p>
+
+      <form id="check-form" class="input-form" novalidate>
+        <div class="field-head">
+          <label for="identifiers" class="field-label">CINs and LLPINs</label>
+          <span id="line-count" class="field-meta" aria-live="polite">No lines yet</span>
+        </div>
+        <textarea id="identifiers" name="identifiers" rows="11" spellcheck="false" autocomplete="off" autocapitalize="characters"
+          aria-describedby="input-help" placeholder="L17110MH1973PLC019786&#10;AAB-4321"></textarea>
+        <p id="input-help" class="field-help">
+          Blank lines and extra spaces are ignored. Repeated identifiers are checked once and grouped.
+          <span class="kbd-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to check.</span>
+        </p>
+
+        <div class="actions">
+          <button type="submit" id="check-button" class="button button--primary">Check identifiers</button>
+          <button type="button" id="example-button" class="button button--secondary">Try an example</button>
+          <button type="button" id="clear-button" class="button button--quiet">Clear</button>
+        </div>
+        <p id="form-message" class="form-message" role="alert" hidden></p>
+      </form>
+
+      <aside class="scope" aria-labelledby="scope-title">
+        <h2 id="scope-title" class="scope__title">This is a format check</h2>
+        <p>It confirms an identifier is built the way MCA builds them. It does <strong>not</strong> confirm that a company or LLP is registered, active, or still uses this number.</p>
+        <p>For that, look the identifier up in <a href="https://www.mca.gov.in/content/mca/global/en/mca/master-data/MDS.html" target="_blank" rel="noopener">MCA master data<span class="visually-hidden"> (opens in a new tab)</span></a>. MCA asks you to sign in with a free account first.</p>
+      </aside>
+    </section>
+
+    <!-- Output -->
+    <section class="panel panel--output" aria-labelledby="output-title">
+      <h2 id="output-title" class="visually-hidden">Results</h2>
+      <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
+
+      <!-- Empty state: what a CIN and an LLPIN look like -->
+      <div id="empty-state" class="empty">
+        <p class="empty__intro">What a CIN tells you</p>
+        <figure class="anatomy" aria-label="Example CIN L17110MH1973PLC019786, split into its six parts">
+          <div class="anatomy__strip">
+            <div class="anatomy__seg seg-listing"><code>L</code><span class="anatomy__label">Listing<em>L listed, U unlisted</em></span></div>
+            <div class="anatomy__seg seg-industry"><code>17110</code><span class="anatomy__label">Industry<em>NIC code at registration</em></span></div>
+            <div class="anatomy__seg seg-state"><code>MH</code><span class="anatomy__label">State<em>Maharashtra</em></span></div>
+            <div class="anatomy__seg seg-year"><code>1973</code><span class="anatomy__label">Year<em>of incorporation</em></span></div>
+            <div class="anatomy__seg seg-classification"><code>PLC</code><span class="anatomy__label">Company type<em>Public limited</em></span></div>
+            <div class="anatomy__seg seg-registration"><code>019786</code><span class="anatomy__label">Registration<em>ROC number</em></span></div>
+          </div>
+          <figcaption>A CIN is 21 characters long and identifies a company.</figcaption>
+        </figure>
+
+        <div class="llpin-note">
+          <code class="llpin-note__id">AAB-4321</code>
+          <p>An LLPIN is 3 letters, a hyphen and 4 digits, and identifies a limited liability partnership. It is issued in a running series, so it shows that the entity is an LLP but not its state or year.</p>
+        </div>
+
+        <button type="button" class="button button--secondary empty__cta" data-action="example">Try it with a mixed example</button>
+      </div>
+
+      <!-- Progress while checking long lists -->
+      <div id="progress" class="progress" hidden>
+        <p class="progress__label" id="progress-label">Checking…</p>
+        <div class="progress__bar" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="progress-fill"></span>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="results" class="results" hidden>
+        <div id="stale-banner" class="stale" hidden>
+          <p>The list has changed since these results were produced.</p>
+          <button type="button" class="button button--small button--primary" data-action="recheck">Check again</button>
+        </div>
+
+        <div class="summary">
+          <p id="summary-text" class="summary__text"></p>
+          <p id="summary-meta" class="summary__meta"></p>
+        </div>
+
+        <div class="toolbar">
+          <fieldset class="filters">
+            <legend class="visually-hidden">Show</legend>
+            <label class="filter"><input type="radio" name="filter" value="all" checked><span>All <b data-count="all">0</b></span></label>
+            <label class="filter filter--valid"><input type="radio" name="filter" value="valid"><span>Valid <b data-count="valid">0</b></span></label>
+            <label class="filter filter--warning"><input type="radio" name="filter" value="warning"><span>To review <b data-count="warning">0</b></span></label>
+            <label class="filter filter--invalid"><input type="radio" name="filter" value="invalid"><span>Invalid <b data-count="invalid">0</b></span></label>
+          </fieldset>
+          <div class="toolbar__end">
+            <label class="search">
+              <span class="visually-hidden">Find in results</span>
+              <input type="search" id="search" placeholder="Find in results" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="button" id="download-button" class="button button--small button--secondary">Download CSV</button>
+          </div>
+        </div>
+
+        <ol id="result-list" class="result-list"></ol>
+        <p id="no-matches" class="no-matches" hidden>Nothing matches this filter.</p>
+        <button type="button" id="more-button" class="button button--secondary more" hidden></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Format rules are based on Ministry of Corporate Affairs practice, as documented in MoSPI survey manuals and the LLP Rules, 2009. Nothing you paste leaves your browser.</p>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
